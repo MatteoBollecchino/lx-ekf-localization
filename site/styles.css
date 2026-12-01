@@ -703,12 +703,22 @@ dialog.hf-edge-dialog::backdrop {
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
+.eq-sim-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 26px;
+  flex-shrink: 0;
+}
+
 .eq-sim-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 26px;
-  padding: 0 7px;
+  min-width: 26px;
+  padding: 0 11px 0 9px;
   border-radius: 999px;
   background: rgba(255, 208, 0, 0.1);
   border: 1px solid var(--gold-border);
@@ -718,7 +728,11 @@ dialog.hf-edge-dialog::backdrop {
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, padding 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    padding 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .eq-sim-btn-icon {
@@ -727,6 +741,7 @@ dialog.hf-edge-dialog::backdrop {
   justify-content: center;
   font-size: 9px;
   line-height: 1;
+  flex-shrink: 0;
 }
 
 .eq-sim-btn-txt {
@@ -734,11 +749,27 @@ dialog.hf-edge-dialog::backdrop {
   overflow: hidden;
   max-width: 150px;
   opacity: 1;
-  padding-left: 5px;
-  transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding-left 0.25s ease;
+  padding-left: 6px;
+  transition:
+    max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    padding-left 0.25s ease;
 }
 
 @media (hover: hover) {
+  .eq-sim-slot {
+    width: 26px;
+  }
+
+  .eq-sim-btn {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    padding: 0 7px;
+  }
+
   .eq-sim-btn-txt {
     max-width: 0;
     opacity: 0;
@@ -747,9 +778,11 @@ dialog.hf-edge-dialog::backdrop {
 
   .eq-sim-btn:hover,
   .eq-sim-btn:focus-visible {
+    z-index: 4;
     padding: 0 11px 0 9px;
-    background: rgba(255, 208, 0, 0.18);
+    background: #2f280f;
     border-color: var(--gold);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
     outline: none;
   }
 
@@ -788,8 +821,22 @@ dialog.hf-edge-dialog::backdrop {
     gap: 8px;
   }
 
-  .eq-sim-btn {
+  .eq-sim-slot {
+    width: auto;
     justify-self: start;
+  }
+
+  .eq-sim-btn {
+    position: static;
+    transform: none;
+    padding: 0 11px 0 9px;
+    justify-self: start;
+  }
+
+  .eq-sim-btn-txt {
+    max-width: 150px;
+    opacity: 1;
+    padding-left: 6px;
   }
 
   .math-eq-tag {

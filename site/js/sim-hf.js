@@ -260,41 +260,6 @@
       ctx.fillText('Robot (0, 0)', tf.originX, tf.originY + 35);
     }
 
-    function drawStepCard(ctx, w, badge, title, line1, line2, color) {
-      var padX = 10, by = 38, bw = Math.min(w - 20, 460), bh = line2 ? 56 : 42;
-      ctx.save();
-      ctx.fillStyle = 'rgba(10, 10, 15, 0.94)';
-      ctx.strokeStyle = color || '#ffd000';
-      ctx.lineWidth = 1.3;
-      C.roundRect(ctx, padX, by, bw, bh, 7);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = color || '#ffd000';
-      C.roundRect(ctx, padX + 8, by + 7, 74, 15, 4);
-      ctx.fill();
-      ctx.font = '800 9px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#09090d';
-      ctx.textAlign = 'center';
-      ctx.fillText(badge, padX + 45, by + 18);
-
-      ctx.font = '700 10.2px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#f4f4f6';
-      ctx.textAlign = 'left';
-      ctx.fillText(title, padX + 90, by + 18);
-
-      ctx.font = '600 9.8px "JetBrains Mono", monospace';
-      ctx.fillStyle = color || '#ffd000';
-      ctx.fillText(line1, padX + 10, by + 35);
-
-      if (line2) {
-        ctx.font = '500 9.2px "JetBrains Mono", monospace';
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillText(line2, padX + 10, by + 49);
-      }
-      ctx.restore();
-    }
-
     function drawCandidateGridOnRoad(ctx, cx, by, scale, mat, mode) {
       // D_BINS: row 0 = +0.05 (left), row 1 = 0.00 (center), row 2 = -0.05 (right)
       var dOffsets = [0.05, 0.00, -0.05];
@@ -404,20 +369,6 @@
           drawRoadTopDown(ctx, w, h, cx0, s0, true, C.easeOutCubic(C.invLerp(0.2, 1.5, t)), lang);
           drawDuckiebot(ctx, cx0, by0, s0, 0, { borderColor: '#ffd000', fovAlpha: 0.16 });
           drawCandidateGridOnRoad(ctx, cx0, by0 - 85, s0, MAT_PRIOR, 'prior');
-
-          if (t < 4.5) {
-            drawStepCard(ctx, w, 'PASSO 1.1',
-              it ? 'La "Battaglia Navale" 3×3 nella testa del Robot' : 'The 3×3 "Battleship Grid" in the Robot’s Head',
-              'd: +0.05 (5cm sx), 0.00 (centro), −0.05 (5cm dx) | φ: −0.10 (dx), 0.00, +0.10 (sx)',
-              it ? 'Ogni casella è un’ipotesi fisica (d, φ); δ(x − xⁱ) concentra il peso wⁱ nella casella i' : 'Each bin is a physical pose hypothesis (d, φ) with weight wⁱ concentrated at centroid xⁱ',
-              '#ffd000');
-          } else {
-            drawStepCard(ctx, w, 'PASSO 1.2',
-              it ? 'Esempio Numerico Iniziale (histogram_prior)' : 'Initial Numerical Example (histogram_prior)',
-              'Centro (0.00, 0.00) = 0.60 (60%) · 4 vicini = 0.10 (10%) · 4 angoli = 0.00 (0%)',
-              it ? 'Controllo somma: 0.10 + 0.10 + 0.60 + 0.10 + 0.10 = 1.00 (100% di probabilità)' : 'Sum check: 0.10 + 0.10 + 0.60 + 0.10 + 0.10 = 1.00 (100% total probability)',
-              '#ffd000');
-          }
           return;
         }
 
@@ -453,20 +404,6 @@
           drawDuckiebot(ctx, cx1, sy1, s1, 0, { ghost: true, alpha: 0.35, fovAlpha: 0, borderColor: '#94a3b8', showHeadingArrow: false });
           drawDuckiebot(ctx, ex1, ey1, s1, curPhi, { borderColor: '#60a5fa', wheelLeftGlow: t < 13.5, wheelRightGlow: t < 13.5, fovAlpha: 0.15 });
           drawCandidateGridOnRoad(ctx, ex1, ey1 - 78, s1, t < 13.8 ? MAT_PRIOR : MAT_SHIFT, t < 13.8 ? 'prior' : 'pred');
-
-          if (t < 13.5) {
-            drawStepCard(ctx, w, 'PASSO 2A.1',
-              it ? 'Calcolo Movimento dagli Encoder (a occhi chiusi)' : 'Motion Calculation from Encoders (blind)',
-              'd_A = (0.095 + 0.105)/2 = 0.10 m   |   w = (0.105 − 0.095)/0.10 = +0.10 rad',
-              it ? 'La ruota destra fa 1 cm in più della sinistra → il muso ruota a sinistra di +0.10 rad' : 'Right wheel travels 1 cm farther than left → robot turns left by +0.10 rad',
-              '#60a5fa');
-          } else {
-            drawStepCard(ctx, w, 'PASSO 2A.2',
-              it ? 'Spostamento della Tabella (shift: 0 righe, +1 col. a dx)' : 'Shifting the Table (shift: 0 rows, +1 col right)',
-              'd_t = d + 0.10·sin(0.00) = d (0 righe)   |   φ_t = φ + 0.10 (+1 colonna a destra)',
-              it ? 'Il vecchio 0.10 sul bordo destro non esce e si somma allo 0.60 che arriva → 0.70!' : 'The old 0.10 at the right edge adds to the incoming 0.60 → 0.70!',
-              '#ffd000');
-          }
           return;
         }
 
@@ -487,12 +424,6 @@
 
           drawDuckiebot(ctx, cx2, ey2, s2, 0.10, { borderColor: '#ffd000', fovAlpha: 0.20 });
           drawCandidateGridOnRoad(ctx, cx2, ey2 - 80, s2, MAT_BEL_BAR, 'pred');
-
-          drawStepCard(ctx, w, 'PASSO 2B',
-            it ? 'Sfocatura (* G_cov_mask): regola 60% resta + 10% ai 4 vicini' : 'Blur (* G_cov_mask): 60% stays + 10% to each of 4 neighbors',
-            'Picco 0.70: tiene 60%+10%(bordo dx) = 0.49  +  0.01(su) + 0.01(giù) + 0.01(sx) = 0.52',
-            it ? 'Muoversi al buio aumenta l’incertezza: il picco scende da 0.70 a 0.52 (certezza 52%)' : 'Moving blind increases uncertainty: peak drops from 0.70 to 0.52 (52% confidence)',
-            '#ffd000');
           return;
         }
 
@@ -631,25 +562,8 @@
           });
           ctx.restore();
 
-          if (t < 31.5) {
-            drawStepCard(ctx, w, 'PARTE A · COL',
-              it ? 'Troviamo φ₁ = +0.10 rad → Come sceglie la COLONNA?' : 'Find φ₁ = +0.10 rad → How does it pick the COLUMN?',
-              'Colonne griglia: [−0.10, 0.00, +0.10]  →  +0.10 coincide con la 3ª colonna!',
-              it ? 'Distanza da −0.10: 0.20 (no) · da 0.00: 0.10 (no) · da +0.10: 0.00 → SCEGLIE COLONNA DESTRA!' : 'Distance to −0.10: 0.20 · to 0.00: 0.10 · to +0.10: 0.00 → SELECTS RIGHT COLUMN!',
-              '#60a5fa');
-          } else if (t < 36.5) {
-            drawStepCard(ctx, w, 'PARTE B · RIGA',
-              it ? 'Troviamo d₁ = 0.00 m → Come sceglie la RIGA?' : 'Find d₁ = 0.00 m → How does it pick the ROW?',
-              'd_seg = 0.150 m  →  d₁ = 0.150 − 0.040 − 0.110 = 0.00 m  |  Righe: [+0.05, 0.00, −0.05]',
-              it ? 'Distanza da +0.05: 0.05 (no) · da 0.00: 0.00 (sì!) · da −0.05: 0.05 → SCEGLIE RIGA CENTRALE!' : 'Distance to +0.05: 0.05 · to 0.00: 0.00 (match!) · to −0.05: 0.05 → SELECTS CENTER ROW!',
-              '#e07a5f');
-          } else {
+          if (t >= 36.5) {
             api.setAnchor('seg1-vote-src', (px1.px + px2.px) * 0.5, (px1.py + px2.py) * 0.5);
-            drawStepCard(ctx, w, 'INCROCIO → +1',
-              it ? 'Incrocio Riga Centrale (0.00) ∩ Colonna Destra (+0.10)' : 'Intersection: Center Row (0.00) ∩ Right Column (+0.10)',
-              'Riga 2 (d = 0.00 m)  ×  Colonna 3 (φ = +0.10 rad)  →  Casella (2, 3) riceve +1 VOTO!',
-              it ? 'Tutto questo calcolo geometrico serviva solo a piazzare +1 nella casella giusta!' : 'This entire geometric calculation was solely to place +1 in the matching grid cell!',
-              '#34d399');
           }
           return;
         }
@@ -686,12 +600,6 @@
             api.setAnchor('vote-seg-' + k, (sA.px + sB.px) * 0.5, (sA.py + sB.py) * 0.5);
           }
           ctx.restore();
-
-          drawStepCard(ctx, w, 'PASSO 4',
-            it ? 'Scrutinio dei 20 Segmenti → Nasce la Tabella L (' + cnt + '/20)' : 'Tallying All 20 Segments → Building Table L (' + cnt + '/20)',
-            '11 segmenti su 20 votano (0.00, +0.10) → L = 11/20 = 0.55 (55% dei voti)',
-            it ? 'I pochi voti sbagliati (rumore camera) sono segmenti che "pensano" il robot sia altrove (≤ 0.15)' : 'Noisy outlier segments cast isolated votes in neighboring bins (≤ 0.15)',
-            '#ffd000');
           return;
         }
 
@@ -719,20 +627,6 @@
         }
         drawDuckiebot(ctx, bx5, by5, s5, curP5, { borderColor: '#34d399', fovAlpha: 0.24 });
         drawCandidateGridOnRoad(ctx, bx5, by5 - 82, s5, t < 54.0 ? MAT_PROD : MAT_BEL_NEW, 'post');
-
-        if (t < 54.0) {
-          drawStepCard(ctx, w, 'PASSO 5A',
-            it ? 'Fusione Ruote × Telecamera: Prodotto di Hadamard (⊙)' : 'Wheels × Camera Fusion: Hadamard Product (⊙)',
-            'Cella (0.00, +0.10): 0.52 (ruote) × 0.55 (camera) = 0.286   |   Somma S = 0.3375',
-            it ? 'Moltiplicando cella per cella, i voti rumorosi vengono schiacciati (0.13 × 0.15 = 0.020)' : 'Multiplying element-wise crushes noisy votes (0.13 × 0.15 = 0.020)',
-            '#ffd000');
-        } else {
-          drawStepCard(ctx, w, 'PASSO 5B',
-            it ? 'Normalizzazione (÷ 0.3375) → Certezza 85% & Sterzata' : 'Normalization (÷ 0.3375) → 85% Confidence & Steering',
-            'bel(0.00, +0.10) = 0.286 / 0.3375 = 0.85 (85%)   →   argmax = (0.00 m, +0.10 rad)',
-            it ? 'Certezza: 60% (inizio) → 52% (al buio) → 85% (con camera)! Sterza a dx di −5.7°' : 'Confidence: 60% (prior) → 52% (blind) → 85% (fused)! Steers right by −5.7°',
-            '#34d399');
-        }
       },
 
       renderPanel: function (t, lang, api) {

@@ -609,6 +609,8 @@
       var key = row.getAttribute('data-eq-explain');
       if (window.FormulaSims && window.FormulaSims.has(key) && typeof document.createElement === 'function') {
         row.classList.add('has-sim');
+        var simSlot = document.createElement('span');
+        simSlot.className = 'eq-sim-slot';
         var simBtn = document.createElement('button');
         simBtn.type = 'button';
         simBtn.className = 'eq-sim-btn';
@@ -617,11 +619,12 @@
           ev.stopPropagation();
           openRow('sim');
         });
+        simSlot.appendChild(simBtn);
         var tagEl = row.querySelector('.math-eq-tag');
         if (tagEl && tagEl.parentNode === row) {
-          row.insertBefore(simBtn, tagEl);
+          row.insertBefore(simSlot, tagEl);
         } else {
-          row.appendChild(simBtn);
+          row.appendChild(simSlot);
         }
       }
 
