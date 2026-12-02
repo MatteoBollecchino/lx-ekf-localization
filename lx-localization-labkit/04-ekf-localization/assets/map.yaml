@@ -47,3 +47,12 @@ map:
     position: [3.0303, 1.755]
   "67":
     position: [2.9601, 1.0998]
+
+# To use for physical duckiebot
+#map:
+#  "11":
+#    position: [-0.3, 0.6]
+#  "34":
+#    position: [0.0, 0.6]
+#  "32":
+#    position: [0.3, 0.6]

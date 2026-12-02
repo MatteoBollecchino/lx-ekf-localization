@@ -84,33 +84,36 @@ class EKF:
         self.P = np.array(P_0, dtype=float)
         self.Q = np.array(Q, dtype=float)
         self.R = np.array(R, dtype=float)
+        self.q_mutex = Lock()
 
     def predict(self, dX: float, dT: float):
         """
         Fase di Predizione: aggiorna posa e covarianza usando l'odometria delle ruote.
         """
-        theta = self.q[2]
-        
-        # Step 1: Propagazione della posa col modello cinematico f
-        self.q[0] += dX * np.cos(theta)
-        self.q[1] += dX * np.sin(theta)
-        self.q[2] = wrap_angle(self.q[2] + dT)
-        
-        # Step 2: Calcolo delle matrici Jacobiane F (3x3) e W (3x2)
-        F = np.array([
-            [1.0, 0.0, -dX * np.sin(theta)],
-            [0.0, 1.0,  dX * np.cos(theta)],
-            [0.0, 0.0,  1.0]
-        ])
-        
-        W = np.array([
-            [np.cos(theta), 0.0],
-            [np.sin(theta), 0.0],
-            [0.0,           1.0]
-        ])
-        
-        # Step 3: Aggiornamento della covarianza predetta
-        self.P = F @ self.P @ F.T + W @ self.Q @ W.T
+
+        with self.q_mutex:
+            theta = self.q[2]
+            
+            # Step 1: Propagazione della posa col modello cinematico f
+            self.q[0] += dX * np.cos(theta)
+            self.q[1] += dX * np.sin(theta)
+            self.q[2] = wrap_angle(self.q[2] + dT)
+            
+            # Step 2: Calcolo delle matrici Jacobiane F (3x3) e W (3x2)
+            F = np.array([
+                [1.0, 0.0, -dX * np.sin(theta)],
+                [0.0, 1.0,  dX * np.cos(theta)],
+                [0.0, 0.0,  1.0]
+            ])
+            
+            W = np.array([
+                [np.cos(theta), 0.0],
+                [np.sin(theta), 0.0],
+                [0.0,           1.0]
+            ])
+            
+            # Step 3: Aggiornamento della covarianza predetta
+            self.P = F @ self.P @ F.T + W @ self.Q @ W.T
 
     def update(self, z: np.ndarray, tag_xy: np.ndarray):
         """
@@ -118,37 +121,39 @@ class EKF:
         z: [range, bearing]
         tag_xy: [tag_x, tag_y]
         """
-        # Step 1: Calcolo della misura predetta [range_pred, bearing_pred]
-        dx = tag_xy[0] - self.q[0]
-        dy = tag_xy[1] - self.q[1]
-        
-        rng_pred = np.sqrt(dx**2 + dy**2)
-        if rng_pred == 0:
-            return
+
+        with self.q_mutex:
+            # Step 1: Calcolo della misura predetta [range_pred, bearing_pred]
+            dx = tag_xy[0] - self.q[0]
+            dy = tag_xy[1] - self.q[1]
             
-        bearing_pred = wrap_angle(np.arctan2(dy, dx) - self.q[2])
-        z_pred = np.array([rng_pred, bearing_pred])
-        
-        # Step 2: Calcolo dell'innovazione (residuo)
-        y = z - z_pred
-        y[1] = wrap_angle(y[1])
-        
-        # Step 3: Calcolo della Jacobiana di Misura H (2x3)
-        H = np.array([
-            [-dx / rng_pred,       -dy / rng_pred,        0.0],
-            [ dy / (rng_pred**2),  -dx / (rng_pred**2),  -1.0]
-        ])
-        
-        # Step 4: Calcolo del Guadagno di Kalman K (3x2)
-        S = H @ self.P @ H.T + self.R
-        K = self.P @ H.T @ np.linalg.inv(S)
-        
-        # Step 5: Aggiornamento finale di posa e covarianza
-        self.q = self.q + K @ y
-        self.q[2] = wrap_angle(self.q[2])
-        
-        I = np.eye(3)
-        self.P = (I - K @ H) @ self.P
+            rng_pred = np.sqrt(dx**2 + dy**2)
+            if rng_pred == 0:
+                return
+                
+            bearing_pred = wrap_angle(np.arctan2(dy, dx) - self.q[2])
+            z_pred = np.array([rng_pred, bearing_pred])
+            
+            # Step 2: Calcolo dell'innovazione (residuo)
+            y = z - z_pred
+            y[1] = wrap_angle(y[1])
+            
+            # Step 3: Calcolo della Jacobiana di Misura H (2x3)
+            H = np.array([
+                [-dx / rng_pred,       -dy / rng_pred,        0.0],
+                [ dy / (rng_pred**2),  -dx / (rng_pred**2),  -1.0]
+            ])
+            
+            # Step 4: Calcolo del Guadagno di Kalman K (3x2)
+            S = H @ self.P @ H.T + self.R
+            K = self.P @ H.T @ np.linalg.inv(S)
+            
+            # Step 5: Aggiornamento finale di posa e covarianza
+            self.q = self.q + K @ y
+            self.q[2] = wrap_angle(self.q[2])
+            
+            I = np.eye(3)
+            self.P = (I - K @ H) @ self.P
 
 
 

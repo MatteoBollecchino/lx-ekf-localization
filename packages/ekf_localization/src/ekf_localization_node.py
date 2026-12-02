@@ -336,32 +336,18 @@ class EKFLocalizationNode(DTROS):
             tag_position = self.map[tag_id]
             tag_x, tag_y = tag_position[0], tag_position[1]
 
-            # let's calculate the exact range and bearing using the GT pose and
-            # tag location
-            if self.gt_pose is None:
-                return
-            dx = tag_x - self.gt_pose[0]
-            dy = tag_y - self.gt_pose[1]
-            sim_range_estimate = np.linalg.norm([dx, dy])
-            sim_bearing = np.arctan2(dy, dx) - self.gt_pose[2]
-            sim_bearing = wrap_angle(sim_bearing)
-
-            # Get pose from detection (translation vector in camera frame)
-            # pose_t is a 3x1 matrix: [x, y, z] where z is forward, x is right, y is down
-            t = detection.pose_t
-
-            # Extract range and bearing from the pose
-            # Range is the distance to the tag
-            range_estimate = np.linalg.norm(t)
-
-            # Bearing is the angle in the horizontal plane (around y-axis)
-            # arctan2(x, z) gives the angle from camera's forward direction
-            bearing = -np.arctan2(t[0, 0], t[2, 0])
-            bearing=wrap_angle(bearing)
-
             if self.sim:
-                range_estimate = sim_range_estimate
-                bearing = sim_bearing
+                if self.gt_pose is None:
+                    return
+                dx = tag_x - self.gt_pose[0]
+                dy = tag_y - self.gt_pose[1]
+                range_estimate = np.linalg.norm([dx, dy])
+                bearing = wrap_angle(np.arctan2(dy, dx) - self.gt_pose[2])
+            else:
+                # Get pose from detection (translation vector in camera frame)
+                t = detection.pose_t
+                range_estimate = np.linalg.norm(t)
+                bearing = wrap_angle(-np.arctan2(t[0, 0], t[2, 0]))
 
             # Update the EKF with this measurement
             self.ekf.update([range_estimate, bearing], [tag_x, tag_y])
